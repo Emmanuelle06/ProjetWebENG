@@ -7,6 +7,8 @@
 "use strict";
 
 const colonnes = document.querySelectorAll(".kanban-zone");
+const zoneAttente = document.getElementById("repas-a-realiser");
+const pointNouvelle = document.getElementById("point-nouvelle-commande");
 
 colonnes.forEach(function (colonne) {
 
@@ -44,3 +46,37 @@ colonnes.forEach(function (colonne) {
     });
 
 });
+
+async function verifierNouvellesCommandes() {
+    if (document.hidden) {
+        return;
+    }
+
+    try {
+        const reponse = await fetch(location.href);
+        const page = new DOMParser().parseFromString(await reponse.text(), "text/html");
+        let ajoutees = 0;
+
+        page.querySelectorAll("#repas-a-realiser .kanban-carte").forEach(function (carte) {
+            const id = carte.dataset.idCommande;
+            if (!document.querySelector(`.kanban-carte[data-id-commande="${id}"]`)) {
+                zoneAttente.prepend(carte);
+                ajoutees++;
+            }
+        });
+
+        if (ajoutees > 0) {
+            document.getElementById("compteur-attente").textContent =
+                document.querySelectorAll("#repas-a-realiser .kanban-carte").length;
+            pointNouvelle.classList.remove("d-none");
+        }
+    } catch (erreur) {
+        console.log("Erreur lors de la vérification :", erreur);
+    }
+}
+
+zoneAttente.closest(".card").addEventListener("mouseenter", function () {
+    pointNouvelle.classList.add("d-none");
+});
+
+setInterval(verifierNouvellesCommandes, 5000);
