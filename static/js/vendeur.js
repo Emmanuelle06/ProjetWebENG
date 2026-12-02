@@ -69,14 +69,12 @@ async function verifierNouvellesCommandes() {
             document.getElementById("compteur-attente").textContent =
                 document.querySelectorAll("#repas-a-realiser .kanban-carte").length;
             pointNouvelle.classList.remove("d-none");
+            setTimeout(function () {
+            pointNouvelle.classList.add("d-none");
+            }, 8000);
         }
     } catch (erreur) {
         console.log("Erreur lors de la vérification :", erreur);
     }
 }
-
-zoneAttente.closest(".card").addEventListener("mouseenter", function () {
-    pointNouvelle.classList.add("d-none");
-});
-
 setInterval(verifierNouvellesCommandes, 5000);
