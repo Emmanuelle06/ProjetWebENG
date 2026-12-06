@@ -10,11 +10,12 @@
 const listeRepas = document.getElementById("liste-repas")
 const messageAucun = document.getElementById("message-aucun")
 const statut = document.getElementById("statut").value
+let numeroRecherche = 0
 
 /**
  * Construit la carte d'un repas et l'ajoute à la grille.
  */
-async function ajouterCarte(repas) {
+async function ajouterCarte(repas, numero) {
     const col = document.createElement("div")
     col.className = "col-6 col-md-3"
 
@@ -42,8 +43,8 @@ async function ajouterCarte(repas) {
     restaurant.className = "nom-resto-repas mb-2"
     restaurant.textContent = repas.nom_restaurant || "Restaurant inconnu"
 
- 
-    
+
+
     const critique = document.createElement("p")
     try{
         const rep = await fetch("/moyenne_note/" + repas.id_repas)
@@ -60,7 +61,7 @@ async function ajouterCarte(repas) {
         else{
             critique.textContent = "Aucune critique"
         }
-        
+
     } catch (erreur){
         console.log(erreur)
         critique.textContent = "Note indisponible"
@@ -72,7 +73,7 @@ async function ajouterCarte(repas) {
     const prix = document.createElement("span")
     prix.className = "prix-repas"
     prix.textContent = repas.prix + "$ CA"
-    
+
     if (statut === "acheteur"){
         const bouton = document.createElement("a")
         bouton.href = "/ajout-panier/" + repas.id_repas
@@ -87,15 +88,18 @@ async function ajouterCarte(repas) {
     info.append(nom, restaurant, critique, ligne)
     carte.append(info)
     col.append(carte)
+        if (numero !== numeroRecherche) {
+        return
+    }
     listeRepas.append(col)
 
 }
 
 
-/**
- * Demande les repas au serveur selon le mot saisi, puis les affiche.
- */
 async function chargerRepas() {
+    numeroRecherche++
+    const numero = numeroRecherche
+
     const parametres = {
         "mot": document.getElementById("mot").value.trim(),
         "prix_min": document.getElementById("prix_min").value,
@@ -104,28 +108,29 @@ async function chargerRepas() {
 
     const donnees = await envoyerRequeteAjax("/api/recherche", "GET", parametres)
 
+    if (numero !== numeroRecherche) {
+        return
+    }
+
     listeRepas.replaceChildren()
     for (const repas of donnees.resultats) {
-        await ajouterCarte(repas)
+        await ajouterCarte(repas, numero)
+    }
+
+    if (numero !== numeroRecherche) {
+        return
     }
 
     messageAucun.classList.toggle("d-none", donnees.resultats.length > 0)
 }
 
 
-/**
- * Appelée au clic sur « Rechercher » ou en appuyant sur Entrée :
- * on empêche le rechargement de la page et on lance la recherche.
- */
 function gererSubmit(evenement) {
     evenement.preventDefault()
     chargerRepas()
 }
 
 
-/**
- * Appelée lors de l'initialisation de la page
- */
 function initialisation() {
     chargerRepas()
 
