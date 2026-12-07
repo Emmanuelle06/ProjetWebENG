@@ -1,0 +1,18 @@
+
+{% extends "modele.jinja" %}
+
+{% block contenu %}
+
+<div class="container my-5 text-center">
+
+    <h1 class="titre-marron">Erreur {{ code }}</h1>
+
+    <p>{{ message }}</p>
+
+    <a href="{{ url_for('index') }}" class="btn btn-primary">
+        Retour à l'accueil
+    </a>
+
+</div>
+
+{% endblock %}

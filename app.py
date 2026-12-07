@@ -1,3 +1,4 @@
+""" Routes centralisees pour le sit eatfast """
 import hashlib
 from flask import Flask, render_template, request, redirect, flash, session, url_for
 from flask import Response, abort
@@ -7,6 +8,7 @@ from acheteur import bp_acheteur
 from menu import bp_menu, calculer_quantite_panier
 from notifications import bp_notifications
 from BD.inserer_repas import inserer_donnees_test, inserer_acheteur_test
+
 
 app = Flask(__name__, static_url_path='', template_folder='templates')
 # cest la ou la bd sera enregistré
@@ -24,6 +26,47 @@ with app.app_context():
     inserer_donnees_test(db.get_db())
     inserer_acheteur_test(db.get_db())
 
+
+@app.errorhandler(400)
+@app.errorhandler(401)
+@app.errorhandler(403)
+@app.errorhandler(404)
+@app.errorhandler(405)
+def gerer_erreurs(e):
+    """Pour les erreurs 400, 401, 403, 404 et 405"""
+    message = ""
+
+    if e.code == 400:
+        message = "Cette requête n'est pas valide. Veuillez réessayer."
+    elif e.code == 401:
+        message = "Vous devez être connecté pour accéder à cette page."
+    elif e.code == 403:
+        message = "Accès refusé. Vous n'avez pas les permissions nécessaires."
+    elif e.code == 404:
+        message = "La page que vous recherchez est introuvable."
+    elif e.code == 405:
+        message = "La méthode utilisée pour accéder à cette page n'est pas autorisée."
+
+    return render_template(
+        "erreurs/erreur.jinja",
+        code=e.code,
+        message=message
+    ), e.code
+
+
+@app.errorhandler(500)
+def erreur_serveur(e):
+    """Pour les erreurs 500"""
+
+    app.logger.exception(e)
+
+    message = "Une erreur interne est survenue. Veuillez retourner à la page d'accueil."
+
+    return render_template(
+        "erreurs/erreur.jinja",
+        code=500,
+        message=message
+    ), 500
 
 @app.route("/", methods=["GET", "POST"])
 def index():
@@ -322,7 +365,8 @@ def inscription_acheteur():
         id_utilisateur = base_de_donnees.execute(
             "SELECT last_insert_rowid()").fetchone()[0]
 
-        base_de_donnees.execute("""INSERT INTO acheteur (id,nom,prenom, adresse_postal, telephone, condition)
+        base_de_donnees.execute("""INSERT INTO acheteur (id,nom,prenom, adresse_postal,
+                                telephone, condition)
                                 VALUES (:id, :nom, :prenom, :adresse, :telephone, :condition)""",
                                 {
                                     "id": id_utilisateur,
@@ -425,5 +469,3 @@ def supprimer_profil():
 
 if __name__ == "__main__":
     app.run(debug=True)
-
-

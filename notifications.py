@@ -1,3 +1,4 @@
+""" blueprint pour notification """
 from flask import Blueprint, session, abort, jsonify
 from BD import db
 
