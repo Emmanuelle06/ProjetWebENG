@@ -1,3 +1,4 @@
+"""Gère les routes et l'affichage de l'acheteur."""
 import hashlib
 import math
 from flask import Blueprint, render_template, request, redirect, flash,session,url_for,abort, jsonify
@@ -202,12 +203,16 @@ def modifier_profil():
     prenom = request.form.get("prenom", "").strip()
     telephone = request.form.get("telephone", "").strip()
     adresse = request.form.get("adresse", "").strip()
+    nouveau_mdp = request.form.get("nouveau_mdp", "")
+    confirmation_mdp = request.form.get("confirmation_mdp", "")
 
     classe_nom_utilisateur = ""
     classe_nom = ""
     classe_prenom = ""
     classe_telephone = ""
     classe_adresse = ""
+    classe_mdp = ""
+    message_mdp = ""
 
     message_nom_utilisateur = ""
     a_erreur = False
@@ -259,6 +264,14 @@ def modifier_profil():
     else:
         classe_adresse = "is-valid"
 
+    if nouveau_mdp != "" or confirmation_mdp != "":
+        if nouveau_mdp != confirmation_mdp:
+            a_erreur = True
+            classe_mdp = "is-invalid"
+            message_mdp = "Les mots de passe ne correspondent pas."
+        else:
+            classe_mdp = "is-valid"
+
     if a_erreur:
         utilisateur = dict(utilisateur)
         utilisateur["username"] = nom_utilisateur
@@ -275,7 +288,9 @@ def modifier_profil():
             classe_prenom=classe_prenom,
             classe_telephone=classe_telephone,
             classe_adresse=classe_adresse,
-            message_nom_utilisateur=message_nom_utilisateur
+            message_nom_utilisateur=message_nom_utilisateur,
+            classe_mdp=classe_mdp,
+            message_mdp=message_mdp
         )
 
     base_de_donnees = db.get_db()
@@ -297,6 +312,17 @@ def modifier_profil():
         """,
         (nom, prenom, telephone, adresse, id_utilisateur)
     )
+
+    if nouveau_mdp != "":
+        mdp_hache = hashlib.sha512(nouveau_mdp.encode()).hexdigest()
+        base_de_donnees.execute(
+            """
+            UPDATE utilisateur
+            SET mot_de_passe = ?
+            WHERE id = ?
+            """,
+            (mdp_hache, id_utilisateur)
+        )
 
     base_de_donnees.commit()
     session["username"] = nom_utilisateur
