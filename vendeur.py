@@ -37,7 +37,7 @@ def creer_repas():
             prix_repas = request.form.get("prix", "").strip()
             desc_repas = request.form.get("description", "").strip()
             if request.form.get("dispo"):
-                dispo = True
+                dispo = request.form.get("dispo")
             else:
                 dispo = False
             photo = request.files.get("photo")
@@ -82,7 +82,7 @@ def creer_repas():
                 condition = db.add_repas(repas_a_ajouter)
                 if condition is True:
                     flash("Repas créé avec succès", "success")
-                    return render_template('page_vendeur.jinja')
+                    return render_template('vendeur/page_vendeur.jinja')
 
         return render_template('vendeur/ajout-repas.jinja', classe_titre=classe_titre,
             classe_prix=classe_prix,
