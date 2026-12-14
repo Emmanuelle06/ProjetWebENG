@@ -122,7 +122,7 @@ def supprimer_panier(id_repas):
             session["panier"].remove(repas)
             calculer_quantite_panier()
             session.modified = True
-            # flash("Repas supprimé avec succès", "success")
+            flash("Repas supprimé avec succès", "success")
             break
     session["cout"] = 0
     for item in session["panier"]:
