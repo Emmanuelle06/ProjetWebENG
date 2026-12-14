@@ -149,7 +149,7 @@ def vider_panier():
 @bp_menu.route('/modifier-quantite/<int:id_repas>', methods=['POST'])
 def modifier_quantite(id_repas):
     """Fonction pour modifier la quantite d'un plat"""
-    action = request.form.get("action")
+    action = request.json.get("action")
 
     for repas in session["panier"]:
         if repas["id"] == id_repas:
@@ -166,7 +166,11 @@ def modifier_quantite(id_repas):
     calculer_quantite_panier()
     session["ouvrir_panier"] = True
     session.modified = True
-    return redirect ('/menu')
+    return jsonify ({
+        "cout": session["cout"],
+        "quantite_panier": session["quantite_panier"],
+        "panier": session["panier"]
+    })
 
 
 

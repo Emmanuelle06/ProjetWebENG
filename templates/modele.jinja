@@ -71,7 +71,7 @@
 
                     <span id="boutonPanier" data-bs-toggle="offcanvas" data-bs-target="#offcanvasRight">
                         <img src="{{ url_for('static', filename='images/panier.png') }}" width="40" alt="Panier">
-                        <span class="badge bg-danger">
+                        <span class="badge bg-danger" id="quantite-panier">
                             {{ session.get("quantite_panier", 0) }}
                         </span>
                     </span>
@@ -109,10 +109,10 @@
         <div class="offcanvas-body" id="panier">
             {% if "panier" in session%}
             {% if session["panier"] == []%}
-            <p class="fs-5 fw-bold">Votre panier est vide</p>
+            <p class="fs-5 fw-bold" id="panier-vide">Votre panier est vide</p>
             {%endif%}
             {% for repas in session["panier"]%}
-            <div class="d-flex m-2 carte-repas gap-2 m-3">
+            <div class="d-flex m-2 carte-repas gap-2 m-3" id="repas-{{repas.id}}">
                 <img src="{{ url_for('image_repas', id_repas=repas['id']) }}" style="width: 60px; height: 60px;"
                     alt="{{ repas['nom'] }}">
                 <div style="width: 100%;">
@@ -124,21 +124,20 @@
                     </div>
                     <div class="d-flex gap-3 align-items-center">
                         <p class="fs-5 m-0">{{repas.nom_resto}}</p>
-                        <form method="POST" action="/modifier-quantite/{{repas['id']}}"
-                            class="d-flex gap-2 align-items-center">
+                        <div class="d-flex gap-2 align-items-center">
                             <div class="d-flex gap-2 rounded-pill btn-panier">
-                                <button type="submit" name="action" value="moins" class=" btn-sm">-</button>
-                                <p class="fs-5 m-0">{{repas.quantite}}</p>
-                                <button type="submit" name="action" value="plus" class=" btn-sm">+</button>
+                                <button type="button" class="btn-sm" data-id="{{repas.id}}" data-action="moins">-</button>
+                                <p class="fs-5 m-0" data-id="{{repas.id}}">{{repas.quantite}}</p>
+                                <button type="button" class="btn-sm" data-id="{{repas.id}}" data-action="plus">+</button>
                             </div>
-                        </form>
+                        </div>
                     </div>
 
                 </div>
             </div>
             {%endfor%}
             {% if session["panier"] != []%}
-            <p class="fs-5 fw-bold">Coût total : {{session["cout"]}} $</p>
+            <p class="fs-5 fw-bold">Coût total : <span id="cout-total">{{session["cout"]}}</span> $</p>
             <div class="d-flex justify-content-between align-item-center">
                 <form method="post" action="/vider-panier">
                     <button type="submit" class="btn btn-primary">Vider le panier</button>
