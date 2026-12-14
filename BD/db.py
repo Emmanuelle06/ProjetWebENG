@@ -591,6 +591,9 @@ def desactiver_compte(id_utilisateur):
         db.execute(
             "Update utilisateur set actif = False "
             "Where id = ?", (id_utilisateur,))
+        db.execute(
+            "Update repas set disponibilite = False "
+            "Where id_vendeur = ?", (id_utilisateur,))
         db.commit()
         return True
     except Exception as e:
